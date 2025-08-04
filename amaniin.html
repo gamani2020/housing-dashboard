@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Housing Admin Panel</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <!-- Chart.js for Dashboard Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* General body styling */
+        body {
+            background-color: #eef2f7; /* Light gray background */
+            font-family: 'Inter', sans-serif; /* Modern sans-serif font */
+        }
+        /* Sidebar styling */
+        .sidebar {
+            background: #0f172a; /* Dark blue background */
+            color: white;
+            min-height: 100vh; /* Full height */
+            padding-top: 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1); /* Subtle shadow on sidebar */
+        }
+        /* Navigation links in sidebar */
+        .sidebar .nav-link {
+            color: #cbd5e1; /* Light gray text */
+            margin: 5px 0;
+            padding: 12px 15px; /* Increased padding */
+            display: flex; /* For icon and text alignment */
+            align-items: center;
+            border-radius: 8px; /* More rounded corners */
+            transition: background-color 0.2s, color 0.2s, transform 0.1s; /* Smooth transition */
+            font-weight: 500; /* Slightly bolder font */
+        }
+        /* Active and hover states for sidebar links */
+        .sidebar .nav-link.active, .sidebar .nav-link:hover {
+            background-color: #1e293b; /* Slightly lighter dark blue on hover/active */
+            color: white;
+            transform: translateX(5px); /* Slight slide effect on hover */
+        }
+        /* Icon spacing in sidebar links */
+        .sidebar .nav-link i {
+            margin-right: 12px; /* Increased margin */
+            font-size: 1.1rem; /* Slightly larger icons */
+        }
+        /* Main content area padding */
+        .main-content {
+            padding: 2.5rem; /* Increased padding */
+        }
+        /* Hidden sections by default */
+        .section {
+            display: none;
+        }
+        /* Active section display and animation */
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out; /* Fade-in animation */
+        }
+        /* Keyframe animation for fade-in effect */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom card styling for dashboard and reports */
+        .card-custom {
+            border: none; /* No default border */
+            border-radius: 12px; /* More rounded corners */
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08); /* Stronger, softer shadow */
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; /* Smooth transition */
+        }
+        /* Hover effect for custom cards */
+        .card-custom:hover {
+            transform: translateY(-8px); /* Lift card slightly on hover */
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15); /* Enhanced shadow on hover */
+        }
+        /* Styling for card header */
+        .card-custom .card-header {
+            background-color: white;
+            border-bottom: 1px solid #f0f0f0;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            padding: 1.2rem 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        /* Padding for card body */
+        .card-custom .card-body {
+            padding: 1.8rem 1.5rem; /* Increased padding */
+        }
+        /* Icon styling within dashboard summary cards */
+        .dashboard-icon {
+            font-size: 2.5rem; /* Larger icon size */
+            opacity: 0.8; /* Slightly more opaque */
+            color: rgba(255,255,255,0.7); /* Lighter icon color for contrast */
+        }
+        /* Specific gradient backgrounds for dashboard cards */
+        .card-gradient-primary {
+            background: linear-gradient(45deg, #6a11cb 0%, #2575fc 100%); /* Purple to blue gradient */
+        }
+        .card-gradient-success {
+            background: linear-gradient(45deg, #00b09b 0%, #96c93d 100%); /* Teal to lime green gradient */
+        }
+        .card-gradient-warning {
+            background: linear-gradient(45deg, #f7d433 0%, #f9a825 100%); /* Yellow to orange gradient */
+        }
+        .card-gradient-danger {
+            background: linear-gradient(45deg, #ee0979 0%, #ff6a00 100%); /* Pink to orange gradient */
+        }
+        /* Styling for recent activity list items */
+        .list-group-item-activity {
+            display: flex; /* Use flexbox for alignment */
+            justify-content: space-between; /* Space out content */
+            align-items: center; /* Vertically align content */
+            padding: 12px 15px; /* Add some padding */
+            font-size: 0.95rem;
+            border-left: 4px solid transparent; /* Highlight on hover/active */
+            transition: background-color 0.2s, border-left-color 0.2s;
+        }
+        .list-group-item-activity:hover {
+            background-color: #f8f9fa; /* Light background on hover */
+            border-left-color: #0d6efd; /* Blue border on hover */
+        }
+        .list-group-item-activity small {
+            font-size: 0.8rem;
+            color: #888;
+        }
+        .welcome-section {
+            background: linear-gradient(135deg, #a7bfe8 0%, #619aee 100%); /* Light blue gradient */
+            color: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .welcome-section h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .welcome-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .quick-actions .btn {
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .quick-actions .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        /* Custom styles for tab-like buttons */
+        .status-tabs .btn {
+            border-radius: 0.5rem; /* Slightly rounded corners */
+            margin-right: 0.5rem; /* Space between buttons */
+            font-weight: 500;
+            border: 1px solid #dee2e6; /* Light border */
+            color: #495057; /* Darker text */
+            background-color: #f8f9fa; /* Light background */
+        }
+        .status-tabs .btn.active {
+            background-color: #0d6efd; /* Primary color for active tab */
+            color: white;
+            border-color: #0d6efd;
+            box-shadow: 0 2px 5px rgba(13,110,253,0.2); /* Subtle shadow for active tab */
+        }
+        /* Styling for clickable table rows */
+        .table-clickable tr {
+            cursor: pointer;
+        }
+        .table-clickable tr:hover {
+            background-color: #e2e6ea; /* Light gray on hover for clickable rows */
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-md-2 sidebar p-3">
+                <h4 class="text-white mb-4 text-center">🏘️ Housing Admin</h4>
+                <nav class="nav flex-column mt-4">
+                    <a class="nav-link active" onclick="showSection('dashboard', this)"><i class="bi bi-grid-fill"></i> Dashboard</a>
+                    <a class="nav-link" onclick="showSection('agreement', this)"><i class="bi bi-file-earmark-text"></i> Generate Agreement</a>
+                    <a class="nav-link" onclick="showSection('rent', this)"><i class="bi bi-cash-stack"></i> Rent Tracking</a>
+                    <a class="nav-link" onclick="showSection('complaint', this)"><i class="bi bi-exclamation-triangle"></i> Complaints</a>
+                    <a class="nav-link" onclick="showSection('announcement', this)"><i class="bi bi-megaphone"></i> Announcements</a>
+                    <a class="nav-link" onclick="showSection('occupancy', this)"><i class="bi bi-building"></i> Occupancy Reports</a>
+                </nav>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-md-10 main-content">
+
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="section active">
+                    <h2 class="mb-4">Dashboard</h2>
+                    <div class="row g-4 mb-4">
+                        <!-- Total Tenants Card -->
+                        <div class="col-md-4">
+                            <div class="card card-custom text-white card-gradient-primary">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="card-title">Total Tenants</h5>
+                                        <h3 class="card-text fs-2">85</h3>
+                                    </div>
+                                    <i class="bi bi-people-fill dashboard-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Pending Items Card -->
+                        <div class="col-md-4">
+                            <div class="card card-custom text-white card-gradient-warning">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="card-title">Pending Rent Items</h5>
+                                        <h3 class="card-text fs-2">7</h3>
+                                    </div>
+                                    <i class="bi bi-hourglass-split dashboard-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Active Complaints Card -->
+                        <div class="col-md-4">
+                            <div class="card card-custom text-white card-gradient-danger">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="card-title">Active Complaints</h5>
+                                        <h3 class="card-text fs-2">3</h3>
+                                    </div>
+                                    <i class="bi bi-exclamation-octagon-fill dashboard-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3">Tenant Listing</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>John Doe</td>
+                                    <td>+1 (555) 123-4567</td>
+                                    <td>john.doe@example.com</td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Lisa Ray</td>
+                                    <td>+1 (555) 987-6543</td>
+                                    <td>lisa.ray@example.com</td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Emily White</td>
+                                    <td>+1 (555) 234-5678</td>
+                                    <td>emily.w@example.com</td>
+                                    <td><span class="badge bg-secondary">Vacated</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Michael Green</td>
+                                    <td>+1 (555) 876-5432</td>
+                                    <td>mike.g@example.com</td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Generate Agreement Section -->
+                <div id="agreement" class="section">
+                    <h2 class="mb-4">Generate Agreement</h2>
+                    <button class="btn btn-primary mb-4" onclick="showSection('agreement', this)">
+                        <i class="bi bi-person-plus-fill me-2"></i> Add Tenant
+                    </button>
+                    <form class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control rounded-md" placeholder="Tenant Name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control rounded-md" placeholder="Contact Number">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control rounded-md" placeholder="Tenant Email">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rent Amount</label>
+                            <input type="number" class="form-control rounded-md" placeholder="Monthly Rent">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control rounded-md" placeholder="Full Rental Address" rows="3"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Signature (Type or Draw)</label>
+                            <input type="text" class="form-control rounded-md" placeholder="e.g., electronic signature or upload image">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary rounded-md">Generate Agreement</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Rent Tracking Section -->
+                <div id="rent" class="section">
+                    <h2 class="mb-4">Rent Tracking</h2>
+                    <div class="mb-3 status-tabs">
+                        <button class="btn btn-light active" onclick="filterRentStatus('all', this)">All</button>
+                        <button class="btn btn-light" onclick="filterRentStatus('open', this)">Open</button>
+                        <button class="btn btn-light" onclick="filterRentStatus('in-progress', this)">In-Progress</button>
+                        <button class="btn btn-light" onclick="filterRentStatus('resolved', this)">Resolved</button>
+                        <button class="btn btn-light" onclick="filterRentStatus('ahc', this)">AHC</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="rentTable">
+                            <thead>
+                                <tr>
+                                    <th>Tenant</th>
+                                    <th>Due Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-status="open">
+                                    <td>John Doe</td>
+                                    <td>$500</td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                    <td><button class="btn btn-sm btn-outline-warning rounded-md">Send Reminder</button></td>
+                                </tr>
+                                <tr data-status="resolved">
+                                    <td>Lisa Ray</td>
+                                    <td>$650</td>
+                                    <td><span class="badge bg-success">Paid</span></td>
+                                    <td>-</td>
+                                </tr>
+                                <tr data-status="in-progress">
+                                    <td>Michael Green</td>
+                                    <td>$700</td>
+                                    <td><span class="badge bg-danger">Overdue</span></td>
+                                    <td><button class="btn btn-sm btn-danger rounded-md">Initiate Follow-up</button></td>
+                                </tr>
+                                <tr data-status="open">
+                                    <td>Sarah Connor</td>
+                                    <td>$520</td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                    <td><button class="btn btn-sm btn-outline-warning rounded-md">Send Reminder</button></td>
+                                </tr>
+                                <tr data-status="resolved">
+                                    <td>David Kim</td>
+                                    <td>$600</td>
+                                    <td><span class="badge bg-success">Paid</span></td>
+                                    <td>-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Complaints Section -->
+                <div id="complaint" class="section">
+                    <h2 class="mb-4">Complaint Tracking</h2>
+
+                    <div class="mb-3 status-tabs">
+                        <button class="btn btn-light active" onclick="filterComplaintStatus('all', this)">All</button>
+                        <button class="btn btn-light" onclick="filterComplaintStatus('open', this)">Open</button>
+                        <button class="btn btn-light" onclick="filterComplaintStatus('in-progress', this)">In-Progress</button>
+                        <button class="btn btn-light" onclick="filterComplaintStatus('resolved', this)">Resolved</button>
+                    </div>
+
+                    <div class="card mb-4 card-custom">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Add New Complaint</h5>
+                        </div>
+                        <div class="card-body">
+                            <form class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="complaintTenant" class="form-label">Tenant Name</label>
+                                    <input type="text" class="form-control rounded-md" id="complaintTenant" placeholder="e.g., Jane Doe">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="complaintType" class="form-label">Complaint Type</label>
+                                    <select id="complaintType" class="form-select rounded-md">
+                                        <option selected>Choose...</option>
+                                        <option>Plumbing Issue</option>
+                                        <option>Electrical Issue</option>
+                                        <option>Noise Complaint</option>
+                                        <option>Maintenance Request</option>
+                                        <option>Pest Control</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label for="complaintDescription" class="form-label">Description</label>
+                                    <textarea class="form-control rounded-md" id="complaintDescription" rows="3" placeholder="Describe the issue in detail"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary rounded-md">Submit Complaint</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3">Existing Complaints</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover" id="complaintTable">
+                            <thead>
+                                <tr>
+                                    <th>Tenant</th>
+                                    <th>Complaint Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr data-status="open">
+                                    <td>Rita</td>
+                                    <td>Plumbing Issue</td>
+                                    <td><span class="badge bg-danger">Open</span></td>
+                                </tr>
+                                <tr data-status="in-progress">
+                                    <td>Arun</td>
+                                    <td>Noise Complaint</td>
+                                    <td><span class="badge bg-info">In Progress</span></td>
+                                </tr>
+                                <tr data-status="resolved">
+                                    <td>Maya</td>
+                                    <td>Maintenance Request</td>
+                                    <td><span class="badge bg-success">Resolved</span></td>
+                                </tr>
+                                <tr data-status="open">
+                                    <td>Kiran</td>
+                                    <td>Electrical Issue</td>
+                                    <td><span class="badge bg-danger">Open</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Announcement Section -->
+                <div id="announcement" class="section">
+                    <h2 class="mb-4">Announcements</h2>
+                    <div class="card mb-4 card-custom">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Create Announcement</h5>
+                        </div>
+                        <div class="card-body">
+                            <form>
+                                <div class="mb-3">
+                                    <label for="announcementTitle" class="form-label">Title</label>
+                                    <input type="text" class="form-control rounded-md" id="announcementTitle" placeholder="e.g., Water Supply Interruption">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="announcementDate" class="form-label">Date</label>
+                                    <input type="date" class="form-control rounded-md" id="announcementDate">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="announcementOccasion" class="form-label">Occasion / Details</label>
+                                    <textarea class="form-control rounded-md" id="announcementOccasion" rows="3" placeholder="Details about the announcement or event"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success rounded-md">Post Announcement</button>
+                            </form>
+                        </div>
+                    </div>
+                    <h5 class="mb-3">Recent Announcements</h5>
+                    <ul class="list-group mt-3">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Water cut on 10th June</strong> <span class="badge bg-danger ms-2">Urgent</span><br>
+                                <small class="text-muted">Date: 2025-06-10, Occasion: Planned Maintenance</small>
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Garden maintenance</strong> <span class="badge bg-info ms-2">Info</span><br>
+                                <small class="text-muted">Date: 2025-06-16, Occasion: Weekly Schedule</small>
+                            </div>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Annual fire drill</strong> <span class="badge bg-secondary ms-2">Reminder</span><br>
+                                <small class="text-muted">Date: 2025-06-15, Occasion: Safety Compliance</small>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Occupancy Reports Section -->
+                <div id="occupancy" class="section">
+                    <h2 class="mb-4">Occupancy Reports</h2>
+
+                    <h5 class="mb-3">Property Overview</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-clickable">
+                            <thead>
+                                <tr>
+                                    <th>Property</th>
+                                    <th>Total Units</th>
+                                    <th>Vacant</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr onclick="showBlockTenants('Block A', this)">
+                                    <td>Block A</td>
+                                    <td>20</td>
+                                    <td>2</td>
+                                </tr>
+                                <tr onclick="showBlockTenants('Block B', this)">
+                                    <td>Block B</td>
+                                    <td>15</td>
+                                    <td>1</td>
+                                </tr>
+                                <tr class="table-info">
+                                    <td><strong>Total</strong></td>
+                                    <td><strong>35</strong></td>
+                                    <td><strong>3</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h5 class="mt-4 mb-3">Occupancy Visuals</h5>
+                    <div class="card card-custom mb-4">
+                        <div class="card-body">
+                            <canvas id="occupancyBarChart" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- New div for Block Details -->
+                    <div id="blockDetails" class="card card-custom mt-4" style="display: none;">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0">Tenant Details for <span id="blockNameHeader"></span></h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-bordered" id="tenantsInBlockTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Tenant Name</th>
+                                            <th>Unit No.</th>
+                                            <th>Phone</th>
+                                            <th>Email</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Tenant data will be loaded here dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Global variables for Firebase (will be initialized later for real-time functionality)
+         * These are placeholders as per instruction, will be populated by Canvas environment.
+         */
+        let app, db, auth, userId;
+
+        /**
+         * Mock data for tenants within blocks. In a real app, this would come from Firestore.
+         */
+        const mockBlockTenantData = {
+            'Block A': [
+                { name: 'Alice Smith', unit: 'A-101', phone: '+1 (555) 111-2222', email: 'alice.s@example.com', status: 'Active' },
+                { name: 'Bob Johnson', unit: 'A-102', phone: '+1 (555) 333-4444', email: 'bob.j@example.com', status: 'Active' },
+                { name: 'Charlie Brown', unit: 'A-103', phone: '+1 (555) 555-6666', email: 'charlie.b@example.com', status: 'Active' },
+                { name: 'Diana Prince', unit: 'A-104', phone: '+1 (555) 777-8888', email: 'diana.p@example.com', status: 'Active' },
+                { name: 'Eve Adams', unit: 'A-105', phone: '+1 (555) 999-0000', email: 'eve.a@example.com', status: 'Vacant' } // Example vacant unit
+            ],
+            'Block B': [
+                { name: 'Frank White', unit: 'B-201', phone: '+1 (555) 123-1234', email: 'frank.w@example.com', status: 'Active' },
+                { name: 'Grace Lee', unit: 'B-202', phone: '+1 (555) 456-4567', email: 'grace.l@example.com', status: 'Active' },
+                { name: 'Harry Potter', unit: 'B-203', phone: '+1 (555) 789-7890', email: 'harry.p@example.com', status: 'Active' },
+                { name: 'Ivy Green', unit: 'B-204', phone: '+1 (555) 012-3456', email: 'ivy.g@example.com', status: 'Vacant' }
+            ]
+        };
+
+
+        /**
+         * Shows a specific section of the admin panel and updates the active navigation link.
+         * @param {string} id - The ID of the section to show (e.g., 'dashboard', 'complaint').
+         * @param {HTMLElement} element - The navigation link element that was clicked.
+         */
+        function showSection(id, element) {
+            // Hide all sections by removing the 'active' class
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            // Show the selected section by adding the 'active' class
+            document.getElementById(id).classList.add('active');
+
+            // Remove 'active' class from all navigation links in the sidebar
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => link.classList.remove('active'));
+            // Add 'active' class to the clicked navigation link
+            element.classList.add('active');
+
+            // If navigating to a section with a chart, render it
+            if (id === 'dashboard') {
+                // The dashboard chart was removed to align with the image.
+                // Keeping the function call for consistency if a chart is added later.
+                renderDashboardSummaryChart();
+            } else if (id === 'occupancy') {
+                renderOccupancyBarChart();
+                // Hide block details when first navigating to occupancy
+                document.getElementById('blockDetails').style.display = 'none';
+            }
+        }
+
+        /**
+         * Renders the summary chart for the dashboard.
+         * This function is currently empty as per the image's dashboard layout.
+         */
+        function renderDashboardSummaryChart() {
+            // No chart on dashboard as per image
+        }
+
+        /**
+         * Renders or re-renders the Occupancy Bar Chart using Chart.js for the Occupancy Reports section.
+         */
+        function renderOccupancyBarChart() {
+            const ctx = document.getElementById('occupancyBarChart').getContext('2d');
+
+            // Destroy existing chart instance if it exists to prevent re-rendering issues
+            if (window.occupancyBarChartInstance) {
+                window.occupancyBarChartInstance.destroy();
+            }
+
+            // Example data based on the simplified Occupancy Reports table
+            const properties = ['Block A', 'Block B'];
+            const totalUnits = [20, 15];
+            const vacantUnits = [2, 1];
+            const occupiedUnits = totalUnits.map((total, index) => total - vacantUnits[index]);
+
+            window.occupancyBarChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: properties,
+                    datasets: [
+                        {
+                            label: 'Occupied Units',
+                            data: occupiedUnits,
+                            backgroundColor: '#0d6efd', /* Bootstrap primary blue */
+                            borderColor: '#0d6efd',
+                            borderWidth: 1,
+                            borderRadius: 5, /* Rounded bars */
+                        },
+                        {
+                            label: 'Vacant Units',
+                            data: vacantUnits,
+                            backgroundColor: '#6c757d', /* Bootstrap secondary gray */
+                            borderColor: '#6c757d',
+                            borderWidth: 1,
+                            borderRadius: 5,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Units Occupied vs. Vacant by Property',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            },
+                            padding: {
+                                top: 10,
+                                bottom: 20
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true, /* Stack bars to show total units */
+                            grid: {
+                                display: false /* Remove grid lines */
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Units'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Filters the Rent Tracking table based on status.
+         * @param {string} status - The status to filter by ('all', 'open', 'in-progress', 'resolved', 'ahc').
+         * @param {HTMLElement} element - The button element that was clicked.
+         */
+        function filterRentStatus(status, element) {
+            // Remove 'active' class from all status buttons
+            document.querySelectorAll('#rent .status-tabs .btn').forEach(btn => btn.classList.remove('active'));
+            // Add 'active' class to the clicked button
+            element.classList.add('active');
+
+            const tableRows = document.querySelectorAll('#rentTable tbody tr');
+            tableRows.forEach(row => {
+                const rowStatus = row.getAttribute('data-status');
+                if (status === 'all' || status === 'ahc') { // 'ahc' here treated as 'all' for simplicity based on image
+                    row.style.display = ''; // Show all rows
+                } else if (rowStatus === status) {
+                    row.style.display = ''; // Show matching rows
+                } else {
+                    row.style.display = 'none'; // Hide non-matching rows
+                }
+            });
+        }
+
+        /**
+         * Filters the Complaints table based on status.
+         * @param {string} status - The status to filter by ('all', 'open', 'in-progress', 'resolved').
+         * @param {HTMLElement} element - The button element that was clicked.
+         */
+        function filterComplaintStatus(status, element) {
+            // Remove 'active' class from all status buttons
+            document.querySelectorAll('#complaint .status-tabs .btn').forEach(btn => btn.classList.remove('active'));
+            // Add 'active' class to the clicked button
+            element.classList.add('active');
+
+            const tableRows = document.querySelectorAll('#complaintTable tbody tr');
+            tableRows.forEach(row => {
+                const rowStatus = row.getAttribute('data-status');
+                if (status === 'all') {
+                    row.style.display = ''; // Show all rows
+                } else if (rowStatus === status) {
+                    row.style.display = ''; // Show matching rows
+                } else {
+                    row.style.display = 'none'; // Hide non-matching rows
+                }
+            });
+        }
+
+        /**
+         * Displays tenant details for a selected block.
+         * @param {string} blockName - The name of the block (e.g., 'Block A').
+         * @param {HTMLElement} clickedRow - The table row element that was clicked.
+         */
+        function showBlockTenants(blockName, clickedRow) {
+            const blockDetailsDiv = document.getElementById('blockDetails');
+            const blockNameHeader = document.getElementById('blockNameHeader');
+            const tenantsTableBody = document.getElementById('tenantsInBlockTable').querySelector('tbody');
+
+            // Set the header for the block details
+            blockNameHeader.textContent = blockName;
+
+            // Clear previous tenant data
+            tenantsTableBody.innerHTML = '';
+
+            // Get tenant data for the selected block
+            const tenants = mockBlockTenantData[blockName] || [];
+
+            if (tenants.length > 0) {
+                tenants.forEach(tenant => {
+                    const row = document.createElement('tr');
+                    const statusBadgeClass = tenant.status === 'Active' ? 'bg-success' : 'bg-secondary';
+                    row.innerHTML = `
+                        <td>${tenant.name}</td>
+                        <td>${tenant.unit}</td>
+                        <td>${tenant.phone}</td>
+                        <td>${tenant.email}</td>
+                        <td><span class="badge ${statusBadgeClass}">${tenant.status}</span></td>
+                    `;
+                    tenantsTableBody.appendChild(row);
+                });
+                blockDetailsDiv.style.display = 'block'; // Show the details div
+            } else {
+                blockDetailsDiv.style.display = 'none'; // Hide if no data
+                // Optionally, display a message like "No tenants found for this block"
+            }
+
+            // Optional: Highlight the clicked row
+            document.querySelectorAll('#occupancy .table-clickable tr').forEach(row => {
+                row.classList.remove('table-primary');
+            });
+            if (clickedRow) {
+                clickedRow.classList.add('table-primary');
+            }
+        }
+
+        // Event listener to run code after the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initially show the dashboard section
+            showSection('dashboard', document.querySelector('.sidebar .nav-link.active'));
+        });
+    </script>
+</body>
+</html>
+
+
